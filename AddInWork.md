@@ -6,12 +6,12 @@
   - This dockpane own two userControls as TabControls : Search and Settings
     - They are themselves composed of multiples controls for each section of the visual
 - It's important to understand that, basically, each controls can't access to elements that aren't in subElements
-  - For example : Results items from search tab can't access to search button from search tab
-  - Search tab can't access to data from Settings tab and vice versa
+  - For example : Result items from search tab can't access to search button from search tab
+  - Search tab can't access data from Settings tab and vice versa
 - Reason is simple : **Easy to maintain**
   - You don't have to be worried if this element modify properties of this element in wrong case, interdependences etc. : it's not possible. Simple !
 - Each controls is composed of one View (visual) and one ViewModel (logic), and that all, they have to work with that.
-  - Other benefits is that it's easy to recode an element of Add-In, because there're no dependencies with the rest of the software.
+  - Other benefits is that it's easier to recode an element of Add-In, because there're no hard dependencies with the rest of the software.
   - If you remove a part of the software (view/viewModel), it will continue to work, Isogeo Add-In will just have less functionalities.
 
 
@@ -23,7 +23,7 @@
 
 ### Singleton Pattern (**Variables class**)
 
-This element comes from Isogeo ArcMap Add-In that I modified a lot to keep only "acceptable" parts  
+This element comes from Isogeo ArcMap Add-In that I modified a lot. (Goal in the future should be to remove the last remaining variable of this class, and then delete this class).  
 Necessary to understand singleton to continue : [definition of Singleton](https://www.techopedia.com/definition/15830/singleton)
 
 #### History
@@ -51,10 +51,7 @@ Problems occurred when I tried to make improvements.
 
 - Singleton Variables still exists. You can find ``variables.cs`` inside ArcGis Pro Addin's code
 - However, it is less important in the software than before
-  - it no longer has a predominant place
-  - its main uses are ``ConfigurationManager`` (used to load or save configurations like quick searches, authentication settings, etc.) and ``RestFunctions`` (network class, can be asked to do some fundamental actions as make a new request on Isogeo API, based on current filters).
-- Can be interesting in the future to totally remove it from the architecture, or continue to reduce it/make better alternatives
-  - It's no more a priority, since ``variable singleton`` is no more a threat, but can be interesting to do it for safety/code cleanliness/etc.
+  - it no longer has a predominant place, but still important to delete it in the future commit(s).
 
 **"Ok, so Isogeo ArcGis Pro Add-In have no more a predominant singleton. How did the software replace its use ? If I click on Search button, I want results items to be generated"**
 
@@ -67,37 +64,29 @@ Necessary to understand Mediator pattern to continue : [explanation about Mediat
 - There're multiples solutions to solve what we want to do here, I chose to use Mediator pattern here
   - Reasons :
     - Easy to implement : No need a lot of elements and there're a lot of explanations about it on internet
-    - Easy to understand : because mediator pattern don't need a lot of elements to work, you can quickly be able to understand how it works
-    - Experience : already used this pattern for Java/C++ software development, so I'm confident about it
+    - Easy to understand : there're a lot of explanations about it on internet
 - Everything is not perfect about mediator pattern, you can also encounter problems with it, but in your case, it suit very well
 
-- So, with mediator pattern, it's possible for an object to **Notify** an action, with argument(s) (only one in current implementation).
+- So, with mediator pattern, it's possible for an object to **Notify** an action, with an argument.
   - Objects that **Register** (subscribe) to this notification will receive a callback
     - In this callback, function's argument will be the argument given in **Notify** method
   - Objects can **Unregister** (unsubscribe) its callback, and so, no more be notified
 - By doing this, it's possible to communicate data and actions between controls/network class/etc. without have dependencies/interdependencies between them :
-  - If you remove an object, and so one also a subscriber, it's not a problem, program will continue to work, notifications will continue to be send to other subscribers, it will just remove a functionality from the software.
+  - If you remove an object, and so, also a subscriber, it's not a problem, program will continue to work, notifications will continue to be send to other subscribers, it will just remove a functionality from the software.
 
 
 Current limitations :  
 - Current mediator pattern implemention inside Isogeo ArcGis Pro is basic
-  - It works, but it could be interesting to modify it (add securities, options, and so one).
-  - I was limited by time, I couldn't take too much time for it
-- You can't have two callback with the same function name
-    - If you do two callback with same function name, only the first subscriber will be called (also, two instances of an object couldn't subscribed at same time to a same notification)
+- You can't have two callbacks with the same function name
+    - If you do two callbacks with same function name, only the first subscriber will be called (also, two instances of an object couldn't subscribed at same time to a same notification)
 - you have to cast object argument (object type)
-    - can be better to template it
-- Don't know what you receive in the callback (because sender can decide to send a string and not an integer for example)
-- Don't know if this notification name already exists
-- Only one argument
+    - can be better to improve this
+- Don't know what you receive in the callback (because sender can decide to send a string and not an integer for example, no "contracts")
 
--> There're a lot of things than can be improved in this current implementation. However, it do the job, and it's easy to understand (better than previous singleton pattern from ArcMap).  
--> Use a C# library can be also a solution, however, as said in **MVVMPattern** of **project structuration** section of this wiki : it is important to have as little dependencies as possible before migration to .NET Core for ArcGis Pro 3.0 update.
-
--> My own opinion is to leave it like that, just make some small improvements if necessary, and integrate a real C# library/framework for it at ArcGis Pro 3.0 update after the migration (.NET Core).
+-> It's basic but do the job and is easy to understand (better than previous singleton pattern from ArcMap).  
 
 
-*PS : current Mediator class/implementation is also based on singleton object, but with another operation than variables class.*
+*PS : current Mediator implementation is also based on a singleton ("Mediator"), but with another operation than variables class. However, could be interesting to make it not a singleton but a simple class like "NetworkManager" or "MapManager" or "ConfigurationManager".*
 
 ## MVVM pattern
 

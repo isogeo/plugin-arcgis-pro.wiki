@@ -6,23 +6,25 @@ ArcGis Pro Isogeo Add-In is composed of multiple projects :
 - Isogeo.Language
 - Isogeo.Map
 - Isogeo.Models
+- Isogeo.Network
 - Isogeo.Resources
 - Isogeo.Utils
 - MVVMPattern
 - Tests (empty)
 
-And different dependencies :
+And one dependency :
 
 - [log4net](https://logging.apache.org/log4net/) (Log Manager)
-- [Newtonsoft.Json](https://www.newtonsoft.com/json) (JSON management)
-- [RestSharp](https://restsharp.dev/) (REST API communication)
+- *(and also an official Microsoft NuGet Package for WPF behavior possibilities added)*
 
-Idea in this structuration has been to simplify development of Isogeo Add-In.
+Idea in this structuration has been to simplify the maintenance of the Isogeo Add-In.
 
 ## Isogeo.AddIn
 
 - Main core of Isogeo Add-In
-- Contains Views and ViewModels folders (see [MVVM Pattern](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93viewmodel)), but also configuration files (config.daml, app.config, log4net.config)
+- Contains the Views and ViewModels (see [MVVM Pattern](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93viewmodel))
+-  Contains configuration files (config.daml, app.config, log4net.config)
+- Contains FilterManager code
 
 ## Isogeo.Language
 
@@ -33,17 +35,18 @@ Idea in this structuration has been to simplify development of Isogeo Add-In.
 
 ## Isogeo.Map
 
-- Contains fonctions and classes necessary to communicate with ArcGis Pro software (change current zoom, add data, etc).
+- Contains MapManager needed to communicate with ArcGis Pro software (change current zoom, add layers, etc).
 
 ## Isogeo.Models
 
-- Contains Models of Isogeo Add-In (see [MVVM Pattern](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93viewmodel))
-  - Filters and Network folders are the most important part of Isogeo.Models
-  - ``Variables.cs`` is also an important part of Isogeo.Models
-    - It's a singleton from ArcMap that I modified a lot to minimize impact/utilization on Isogeo Add-In
-      - Couldn't totally remove it in this short time, but still a lot better. There no more harmful interdependences and problems of structuration because of this singleton
-    - If one day, utilization of threads/parallelism/etc. inside ArcGis Pro Add-In is ever done : Don't forget to either totally removed ``Variables.cs`` singleton from code, or, make utilization of mutex/lock etc. depending of necessity (if two threads/processes can simultaneously modify an element from variables singleton, it can make a lot of mess inside Isogeo Add-In).
-    - Same for Isogeo.Map (MapFunctions) (unless you modify it to not use anymore singleton pattern, or alternatives)
+- Contains Models of Isogeo Add-In used by multiples projects that doesn't fit in another projects.
+  - ``Variables.cs`` is also present in Isogeo.Models
+    - It's a singleton inherited from ArcMap AddIn code that was modified a lot to minimize impact/utilization on Isogeo Add-In
+      - After multiple iterations from V1 and V2, the only remaining part is the response content of the last search on Isogeo API (used in read-only by other modules than NetworkManager).
+
+## Isogeo.Network
+
+- Contains NetworkManager needed to communicate with Isogeo API
 
 ## Isogeo.Resources
 
@@ -64,20 +67,18 @@ They're currently 2 themes realized :
   - Log Manager (log4net)
   - Encrypt password Manager (security)
   - multiple other tools
+  - Configuration Manager
+  - ...
 
 ## MVVMPattern
 
 - Contains [MVVM Pattern](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93viewmodel) and [Mediator Pattern](https://en.wikipedia.org/wiki/Mediator_pattern) used for the structuration of Isogeo ArcGis Pro Add-In.
-  - I didn't take a library/NuGet package to do it (like **MVVM Light**), because an ESRI developer announce that ArcGis Pro 3.0 will use WPF .NET Core.
-    - .NET and .NET Core libraries aren't compatibles, so request changes to go to .NET Core.
-    - Less the Add-In have dependencies, less it will be difficult to go to .NET Core
-    - Also, log4net, Newtonsoft.Json and RestSharp have just few lines inside Isogeo ArcGis Pro Add-In, so not complicate to find alternatives in the future.
-    - So, Code relative to .NET 4.8 is the only part that will require time for this migration.
-    - (.NET Core Framework have been renaming .NET 5.0, .NET 5.0 is .NET Core with some elements retrieved from .NET, it's not original .NET Framework (deprecated since 4.8))
-    - It will be a lot simpler than make a migration from WinForm to WPF, so don't worry, the hardest part is behind.
+  - It's basic implementations which can be found everywhere on the web.
+    - Not "incredible" implementation with many features, etc., but do the job, easy to understand.
 
 ## Tests
 
-- Empty
-- Setup is present, but only default test is present inside the project
-- Project took a lot more time that specified in contract : I wanted to deliver a good product (need time), and Isogeo wanted to add a lot of elements (need time) + recipe was unclear. That explains why there are no tests.
+- There is no tests on this project.
+- Project took a lot more time that expected : ensure global quality (UI, architecture, etc.) but also more features that planned.
+  - Testing code has been sacrificed (decision of that time)
+  - No order has since been issued for the realization of theses tests

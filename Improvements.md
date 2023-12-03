@@ -1,34 +1,27 @@
 # Improvements
 
-
-## Need to know before
-- It's important to know that Isogeo ArcGis Pro Add-In was made in a really short time (4 months, including fix of bugs, and request of Isogeo to modify/add feature although sometimes Add-In architecture wasn't made for it).
-- Although it use some logics of Isogeo ArcMap Add-In, it also asked to be adapt to work inside ArcGis Pro, but also to be compatible to WPF technology, and also be up-to-date with current practices.
-  - Code of Isogeo ArcMap Add-In isn't that bad, but needed an important rework inside ArcGis Pro Add-In to be okay with current standard.
-    - Intern logic of visual controls from ArcMap plugin were still pretty goods.
-
-## Upgrades / Fix / Modifications
-
-- Asynchronous
-  - It will boost fluidity/speed of Isogeo ArcGis Pro software a lot
-  - Hadn't time to do it, wasn't a command of Isogeo company, and company wanted to wait before future upgrade (after V1.0)
-- RestFunctions
-  - This part is a mix of old and new code, with somes good elements inside new and old code, but also bad elements inside new and old code
-    - Need a remake of this class in the future for a better maintainability
+- Do a better modularization of the Add-In
+  - Although code were separated in multiple projects, some dependencies could be erased to ensure a better modularity
+    - For example, Isogeo.Network may not have to use Mediator after made a search on Isogeo API and so prevents subscribers
+      - It's not the role you expect for a "NetworkManager".
+      - I think it's still "okay", but it could be better.
+- Global variable search from variables.cs should be removed
+  - It's the last remaining variable from this global object.
+  - An effort should be made to remove it and so contribute to remove the last globals in the code (the other remaining one is Mediator)
 - Filter
-  - Filter and inherited classes break MVVM Pattern :
-    - They own a reference on Variables, which include RestFunctions (necessary to make a notify)
-      - A model is just a model, logic should be instead inside a modelView
-- Isogeo.Models
-  - Because of filter necessary, authentication pop-up settings, and other things, it make a lot of problems with dependencies, and so It was finally an obligation that Network and others elements were incorporate to Isogeo.Models
-    - Theses elements shouldn't be inside Isogeo.Models, so, problems of architecture should be fix, then, theses elements could go to good existing project (or new project if logic, like Isogeo.Network for RestFunctions)
-- Variables
-  - Variable is a singleton from previous architecture (Isogeo ArcMap AddIn)
-  - It was progressively reduce from architecture, but still exists, should be important to continue to work about it
+  - Filter (all types of filters, filter manager, ...) would win to have some refacts
+  - It's "okay" but could be better.
 - Mediator
-  - currently, Mediator implementation (mediator pattern) is basic
-    - Could be interesting to upgrade it
-- Make and use a C# Isogeo API SDK library for Isogeo ArcGis Pro Add-In
-- Continue to improve architecture
-- Improve metadata visuals
-  - Didn't had time to do it better, (iso-fonctional with Isogeo ArcMap Add-In, this metadata pop-up is just functional), maybe in a future freelance mission
+  - Current Mediator implementation (mediator pattern) is a basic implementation
+    - It's not great to have to encapsulate the "object" type in each subscriber's method callback (no "contracts", the type of the object received could be anything)
+    - Could be maybe interesting to upgrade it ?
+    - I think it's still "okay" but could be better
+  - The current Mediator implementation is a global
+    - Would be better on the architectural aspect to remove the global status (static) and make it as a dependency like NetworkManager, MapManager, etc.
+  - Current mediator use should be reviewed I think. It is present in many places, maybe not justified everywhere, could be analyzed
+- Remove some setter from data class where it is possible / make them immutable (better for architecture, avoid some risks with changes in the code at each future commit)
+- Realize unit tests / integration tests to ensure stability & reliability of the Add-In
+- Improve metadata window UX & UI
+- Improve UI / UX
+- Improve Dark theme's color pallet, defaut color of button (white), ...
+  - It's too bright / sharp, not good for the pleasure of your eyes

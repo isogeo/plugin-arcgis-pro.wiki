@@ -11,8 +11,6 @@
 - [Compilation](Compilation)
 - [Structuration](ProjectStructuration)
 - [How does it work](AddInWork)
-- [Network](Network)
-- [Map](Map)
 - [Display](Display)
 - [Improvements](Improvements)
 

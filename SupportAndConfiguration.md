@@ -26,9 +26,6 @@ Inital values of Isogeo ArcGis Pro AddIn can be changed :
 ```
 <?xml version="1.0" encoding="utf-8"?>
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <language>fr</language>
-  <actionType>view</actionType>
-  <owner></owner>
   <geographicalOperator></geographicalOperator>
   <sortMethode>_created</sortMethode>
   <sortDirection>desc</sortDirection>
@@ -60,16 +57,6 @@ Inital values of Isogeo ArcGis Pro AddIn can be changed :
 </configuration>
 ```
 
-
-### Deprecated parameters
-
-- language
-- actionType
-
-They're no longer used in Isogeo ArcGis Pro AddIn
-  - Language are now based on ArcGis Pro software language (it wasn't on Isogeo ArcMap AddIn)
-  - I suspect actionType was already deprecated in Isogeo ArcMap AddIn, but because of time development, was still present inside code/configuration, without real utility, since it's always the same value (view) (just my own hypothesis).
-
 ### Added parameters
 
 - box
@@ -78,7 +65,7 @@ They're no longer used in Isogeo ArcGis Pro AddIn
 
 **box :**  
 
-box parameter have been added late in the development
+box parameter have been added late in the development of the V1
 - Following Isogeo's request, I did a modification inside original configuration, adding ``<box></box>`` inside ``<Search><Search>`` (**Quick search saved**)
   - This parameter can be empty (no geographical Operator, so no box (extent)), or have an envelope as value (string composed of 4 number (double), separating by ',' , using for setting current map extent)
     - Format of this extent inside configuration file is [WGS84](https://fr.wikipedia.org/wiki/WGS_84) (it will be convert to current format used by ArcGis Pro Map during loading process, so don't worry, just have to be sure that if you fill it by yourself inside JSON configuration file or app.config, it's based on [WGS84](https://fr.wikipedia.org/wiki/WGS_84) format).
